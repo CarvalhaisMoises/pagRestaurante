@@ -1,13 +1,11 @@
 const track = document.querySelector('.carrossel-track');
 const wrapper = document.querySelector('.carrossel-wrapper');
 const carrossel = document.querySelector('.carrossel-container');
-const imagensOriginais = Array.from(track.children);
+const imagens = Array.from(track.children);
 
-let imagens = [];
 let visiveis = 4;
 let indice = 0;
 let intervalo = null;
-let reiniciarNoFim = false;
 
 function quantidadeVisivel() {
     if (window.matchMedia('(max-width: 480px)').matches) return 1;
@@ -15,99 +13,71 @@ function quantidadeVisivel() {
     return 4;
 }
 
-function aplicarDimensoes() {
+function atualizarCarrossel(animar = true) {
     visiveis = quantidadeVisivel();
+    const largura = wrapper.clientWidth;
+    const espacamento = visiveis === 1 ? 0 : 10;
+    const larguraSlide = (largura - espacamento * (visiveis - 1)) / visiveis;
+    const maxIndice = Math.max(0, imagens.length - visiveis);
 
-    // Define a largura em pixels com base na área REAL do visor.
-    // Isso evita que percentuais sejam calculados sobre a largura total do track.
-    const espaco = visiveis === 1 ? 0 : 10;
-    const larguraSlide = (wrapper.clientWidth - espaco * (visiveis - 1)) / visiveis;
+    indice = Math.min(indice, maxIndice);
 
-    track.style.gap = `${espaco}px`;
+    track.style.gap = `${espacamento}px`;
     track.style.width = 'max-content';
+    track.style.transition = animar ? 'transform 0.45s ease-in-out' : 'none';
 
-    imagens.forEach(imagem => {
-        imagem.style.flex = `0 0 ${larguraSlide}px`;
-        imagem.style.width = `${larguraSlide}px`;
-        imagem.style.minWidth = `${larguraSlide}px`;
-        imagem.style.maxWidth = `${larguraSlide}px`;
+    imagens.forEach((imagem, posicao) => {
+        imagem.classList.toggle('is-mobile-active', posicao === indice);
+
+        if (visiveis === 1) {
+            imagem.style.flex = '0 0 100%';
+            imagem.style.width = `${largura}px`;
+            imagem.style.minWidth = `${largura}px`;
+            imagem.style.maxWidth = `${largura}px`;
+        } else {
+            imagem.style.flex = `0 0 ${larguraSlide}px`;
+            imagem.style.width = `${larguraSlide}px`;
+            imagem.style.minWidth = `${larguraSlide}px`;
+            imagem.style.maxWidth = `${larguraSlide}px`;
+        }
+
+        imagem.style.height = visiveis === 1 ? '230px' : '220px';
         imagem.style.margin = '0';
-        imagem.style.height = window.innerWidth <= 480 ? '230px' : '220px';
         imagem.style.objectFit = 'cover';
     });
-}
 
-function posicionar(com animacao = true) {
-    const imagemAtual = imagens[indice + visiveis];
-    if (!imagemAtual) return;
-
-    track.style.transition = animacao ? 'transform 0.45s ease-in-out' : 'none';
-    track.style.transform = `translateX(-${imagemAtual.offsetLeft}px)`;
-}
-
-function montarCarrossel() {
-    visiveis = quantidadeVisivel();
-    indice = 0;
-    reiniciarNoFim = false;
-    track.style.transition = 'none';
-    track.style.transform = 'translateX(0)';
-    track.replaceChildren();
-
-    const anteriores = imagensOriginais.slice(-visiveis).map(imagem => imagem.cloneNode(true));
-    const posteriores = imagensOriginais.slice(0, visiveis).map(imagem => imagem.cloneNode(true));
-
-    anteriores.forEach(imagem => track.appendChild(imagem));
-    imagensOriginais.forEach(imagem => track.appendChild(imagem.cloneNode(true)));
-    posteriores.forEach(imagem => track.appendChild(imagem));
-
-    imagens = Array.from(track.children);
-    aplicarDimensoes();
-    posicionar(false);
+    if (visiveis === 1) {
+        track.style.width = `${largura}px`;
+        track.style.transform = 'none';
+    } else {
+        track.style.transform = `translateX(-${indice * (larguraSlide + espacamento)}px)`;
+    }
 }
 
 function proximo() {
-    if (reiniciarNoFim) return;
-    indice++;
-    posicionar();
-
-    if (indice >= imagensOriginais.length) {
-        reiniciarNoFim = true;
-    }
+    const maxIndice = Math.max(0, imagens.length - visiveis);
+    indice = indice >= maxIndice ? 0 : indice + 1;
+    atualizarCarrossel();
 }
 
 function anterior() {
-    if (reiniciarNoFim) return;
-    indice--;
-    posicionar();
-
-    if (indice < 0) {
-        reiniciarNoFim = true;
-    }
+    const maxIndice = Math.max(0, imagens.length - visiveis);
+    indice = indice <= 0 ? maxIndice : indice - 1;
+    atualizarCarrossel();
 }
 
-track.addEventListener('transitionend', () => {
-    if (!reiniciarNoFim) return;
-
-    if (indice >= imagensOriginais.length) {
-        indice = 0;
-    } else if (indice < 0) {
-        indice = imagensOriginais.length - 1;
-    }
-
-    reiniciarNoFim = false;
-    posicionar(false);
-});
+// Mantém os nomes usados pelos botões do HTML.
+window.proximo = proximo;
+window.anterior = anterior;
 
 let larguraAnterior = quantidadeVisivel();
 window.addEventListener('resize', () => {
-    const novaLargura = quantidadeVisivel();
-    if (novaLargura !== larguraAnterior) {
-        larguraAnterior = novaLargura;
-        montarCarrossel();
-    } else {
-        aplicarDimensoes();
-        posicionar(false);
+    const novaQuantidade = quantidadeVisivel();
+    if (novaQuantidade !== larguraAnterior) {
+        larguraAnterior = novaQuantidade;
+        indice = 0;
     }
+    atualizarCarrossel(false);
 });
 
 function iniciarRotacao() {
@@ -125,7 +95,7 @@ carrossel.addEventListener('mouseleave', iniciarRotacao);
 carrossel.addEventListener('focusin', pausarRotacao);
 carrossel.addEventListener('focusout', iniciarRotacao);
 
-montarCarrossel();
+atualizarCarrossel(false);
 iniciarRotacao();
 
 // Modal
