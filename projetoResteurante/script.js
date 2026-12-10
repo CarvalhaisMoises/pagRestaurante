@@ -1,75 +1,125 @@
 const track = document.querySelector('.carrossel-track');
-let imagens = Array.from(track.children);
-const visiveis = 4;
+const carrossel = document.querySelector('.carrossel-container');
+const imagensOriginais = Array.from(track.children);
+
+let imagens = [];
+let visiveis = 4;
 let indice = 0;
+let intervalo = null;
+let reiniciarNoFim = false;
 
-// Clonando imagens para loop infinito
-for (let i = 0; i < visiveis; i++) {
-    track.appendChild(imagens[i].cloneNode(true));
-    track.insertBefore(imagens[imagens.length - 1 - i].cloneNode(true), track.firstChild);
-}
-imagens = Array.from(track.children);
-
-function atualizar() {
-    const largura = imagens[0].getBoundingClientRect().width + 10;
-    track.style.transition = 'transform 0.5s ease-in-out';
-    track.style.transform = `translateX(-${(indice + visiveis) * largura}px)`;
+function quantidadeVisivel() {
+    if (window.matchMedia('(max-width: 480px)').matches) return 1;
+    if (window.matchMedia('(max-width: 768px)').matches) return 2;
+    return 4;
 }
 
-// Próximo
+function montarCarrossel() {
+    visiveis = quantidadeVisivel();
+    indice = 0;
+    reiniciarNoFim = false;
+    track.style.transition = 'none';
+    track.style.transform = 'translateX(0)';
+    track.replaceChildren();
+
+    const anteriores = imagensOriginais.slice(-visiveis).map(imagem => imagem.cloneNode(true));
+    const posteriores = imagensOriginais.slice(0, visiveis).map(imagem => imagem.cloneNode(true));
+
+    anteriores.forEach(imagem => track.appendChild(imagem));
+    imagensOriginais.forEach(imagem => track.appendChild(imagem.cloneNode(true)));
+    posteriores.forEach(imagem => track.appendChild(imagem));
+
+    imagens = Array.from(track.children);
+    posicionar(false);
+}
+
+function posicionar(com animacao = true) {
+    const imagemAtual = imagens[indice + visiveis];
+    if (!imagemAtual) return;
+
+    track.style.transition = animacao ? 'transform 0.45s ease-in-out' : 'none';
+    track.style.transform = `translateX(-${imagemAtual.offsetLeft}px)`;
+}
+
 function proximo() {
+    if (reiniciarNoFim) return;
     indice++;
-    atualizar();
-    const largura = imagens[0].getBoundingClientRect().width + 10;
-    if (indice >= imagens.length - visiveis * 2) {
-        setTimeout(() => {
-            track.style.transition = 'none';
-            indice = 0;
-            track.style.transform = `translateX(-${visiveis * largura}px)`;
-        }, 500);
+    posicionar();
+
+    if (indice >= imagensOriginais.length) {
+        reiniciarNoFim = true;
     }
 }
 
-// Anterior
 function anterior() {
+    if (reiniciarNoFim) return;
     indice--;
-    atualizar();
-    const largura = imagens[0].getBoundingClientRect().width + 10;
+    posicionar();
+
     if (indice < 0) {
-        setTimeout(() => {
-            track.style.transition = 'none';
-            indice = imagens.length - visiveis * 2 - 1;
-            track.style.transform = `translateX(-${(indice + visiveis) * largura}px)`;
-        }, 500);
+        reiniciarNoFim = true;
     }
 }
 
-// Inicialização
-const largura = imagens[0].getBoundingClientRect().width + 10;
-track.style.transform = `translateX(-${visiveis * largura}px)`;
+track.addEventListener('transitionend', () => {
+    if (!reiniciarNoFim) return;
 
-// Troca automática
-let intervalo = setInterval(proximo, 3000);
-track.parentElement.addEventListener('mouseenter', () => clearInterval(intervalo));
-track.parentElement.addEventListener('mouseleave', () => intervalo = setInterval(proximo, 3000));
+    if (indice >= imagensOriginais.length) {
+        indice = 0;
+    } else if (indice < 0) {
+        indice = imagensOriginais.length - 1;
+    }
+
+    reiniciarNoFim = false;
+    posicionar(false);
+});
+
+let larguraAnterior = quantidadeVisivel();
+window.addEventListener('resize', () => {
+    const novaLargura = quantidadeVisivel();
+    if (novaLargura !== larguraAnterior) {
+        larguraAnterior = novaLargura;
+        montarCarrossel();
+    } else {
+        posicionar(false);
+    }
+});
+
+function iniciarRotacao() {
+    if (intervalo || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    intervalo = window.setInterval(proximo, 3500);
+}
+
+function pausarRotacao() {
+    window.clearInterval(intervalo);
+    intervalo = null;
+}
+
+carrossel.addEventListener('mouseenter', pausarRotacao);
+carrossel.addEventListener('mouseleave', iniciarRotacao);
+carrossel.addEventListener('focusin', pausarRotacao);
+carrossel.addEventListener('focusout', iniciarRotacao);
+
+montarCarrossel();
+iniciarRotacao();
 
 // Modal
 function abrirModal(titulo, descricao, imagem) {
-    document.getElementById("modal").style.display = "flex";
-    document.getElementById("modalTitulo").innerText = titulo;
-    document.getElementById("modalDescricao").innerText = descricao;
-    document.getElementById("modalImg").src = imagem;
+    document.getElementById('modal').style.display = 'flex';
+    document.getElementById('modalTitulo').innerText = titulo;
+    document.getElementById('modalDescricao').innerText = descricao;
+    document.getElementById('modalImg').src = imagem;
 }
 
 function fecharModal() {
-    document.getElementById("modal").style.display = "none";
+    document.getElementById('modal').style.display = 'none';
 }
 
 window.onclick = function(event) {
-    const modal = document.getElementById("modal");
+    const modal = document.getElementById('modal');
     if (event.target === modal) fecharModal();
-}
+};
 
-document.addEventListener("keydown", function(event) {
-    if (event.key === "Escape") fecharModal();
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') fecharModal();
 });
