@@ -1,331 +1,60 @@
-/* Reset */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+undefined
 
-/* Body */
-body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f8f4ec;
-    color: #333;
-    line-height: 1.6;
-}
-
-/* Cabeçalho e apresentação */
-.site-header {
-    background: linear-gradient(135deg, #6b0f1a, #4d0b13);
-    color: #fff;
-    text-align: center;
-    padding: 3.5rem 1.25rem 2rem;
-}
-
-.hero-content {
-    max-width: 900px;
-    margin: 0 auto;
-}
-
-.eyebrow {
-    margin-bottom: 0.5rem;
-    color: #e7cc78;
-    font-size: 0.82rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-}
-
-.site-header h1 {
-    margin-bottom: 1rem;
-    font-size: clamp(2.1rem, 5vw, 3.4rem);
-    line-height: 1.1;
-}
-
-.apresentacao {
-    max-width: 700px;
-    margin: 0 auto;
-    color: rgba(255, 255, 255, 0.9);
-    font-size: 1.08rem;
-}
-
-/* Navegação principal */
-.site-nav {
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    background: #6b0f1a;
-    box-shadow: 0 4px 14px rgba(35, 8, 12, 0.2);
-}
-
-.nav-inner {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 0.35rem;
-    width: min(100% - 2rem, 1100px);
-    margin: 0 auto;
-    padding: 0.65rem 0;
-}
-
-.nav-inner a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 42px;
-    padding: 0.6rem 1rem;
-    border-radius: 999px;
-    color: #fff;
-    font-size: 0.94rem;
-    font-weight: 650;
-    text-decoration: none;
-    transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.nav-inner a:hover,
-.nav-inner a:focus-visible {
-    background: #d4af37;
-    color: #4d0b13;
-}
-
-.nav-inner a:focus-visible {
-    outline: 3px solid #fff;
-    outline-offset: 3px;
-}
-
-.nav-inner .nav-reserva {
-    margin-left: 0.35rem;
-    background: #d4af37;
-    color: #4d0b13;
-}
-
-.nav-inner .nav-reserva:hover,
-.nav-inner .nav-reserva:focus-visible {
-    background: #f0d875;
-}
-
-html {
-    scroll-behavior: smooth;
-}
-
-header h1 {
-    font-size: 3rem;
-    margin-bottom: 10px;
-}
-
-header p {
-    font-size: 1.2rem;
-    opacity: 0.9;
-}
-
-/* --- Carrossel --- */
-.carrossel-container {
-    position: relative;
-    width: 90%;
-    max-width: 1000px;
-    margin: 30px auto;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-}
-
-.carrossel-wrapper {
-    overflow: hidden;
-    flex: 1;
-}
-
+/* Ajustes do carrossel para diferentes tamanhos de tela */
 .carrossel-track {
-    display: flex;
-    transition: transform 0.5s ease-in-out;
+    gap: 10px;
 }
 
 .carrossel-track img {
-    width: calc(25% - 10px);
-    margin: 0 5px;
+    flex: 0 0 calc((100% - 30px) / 4);
+    width: auto;
+    height: 220px;
+    margin: 0;
     border-radius: 12px;
     object-fit: cover;
 }
 
-/* Botões */
-.carrossel-container button {
-    background-color: rgba(212, 175, 55, 0.8);
-    border: none;
-    padding: 15px;
-    font-size: 24px;
-    cursor: pointer;
-    border-radius: 50%;
-    transition: 0.3s;
-    color: #fff;
-    z-index: 10;
-}
-
-.carrossel-container button:hover {
-    background-color: rgba(185, 150, 46, 0.9);
-}
-
-.prev {
-    margin-right: 10px;
-}
-
-.next {
-    margin-left: 10px;
-}
-
-/* Seções */
-section {
-    padding: 50px 20px;
-}
-
-section h2 {
-    text-align: center;
-    margin-bottom: 25px;
-    font-size: 2rem;
-    color: #6b0f1a;
-}
-
-/* Tabelas */
-table {
-    width: 90%;
-    margin: auto;
-    border-collapse: collapse;
-    background: white;
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-}
-
-thead {
-    background-color: #6b0f1a;
-    color: white;
-}
-
-th, td {
-    padding: 15px;
-    text-align: center;
-}
-
-th {
-    font-weight: bold;
-}
-
-tbody tr:nth-child(even) {
-    background-color: #f2f2f2;
-}
-
-tbody tr:hover {
-    background-color: #ffe8d6;
-    transition: 0.3s;
-}
-
-/* Responsividade */
-@media (max-width: 1024px) {
-    .carrossel-track img {
-        width: calc(33.3333% - 10px);
-    }
-}
-
 @media (max-width: 768px) {
-    .site-header {
-        padding: 2.75rem 1rem 1.5rem;
-    }
-
-    .nav-inner {
-        gap: 0.2rem;
-        width: calc(100% - 1rem);
-    }
-
-    .nav-inner a {
-        padding: 0.55rem 0.75rem;
-        font-size: 0.88rem;
-    }
-
-    .nav-inner .nav-reserva {
-        margin-left: 0;
-    }
-
-    header h1 {
-        font-size: 2rem;
-    }
-
     .carrossel-track img {
-        width: calc(50% - 10px);
-    }
-
-    table {
-        font-size: 0.9rem;
+        flex-basis: calc((100% - 10px) / 2);
+        height: 210px;
     }
 }
 
 @media (max-width: 480px) {
-    .nav-inner {
-        justify-content: flex-start;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        overscroll-behavior-x: contain;
-        scrollbar-width: thin;
-        padding: 0.55rem 0.25rem;
+    .carrossel-container {
+        width: 100%;
+        max-width: 420px;
+        padding: 0 42px;
+        margin: 28px auto 18px;
     }
 
-    .nav-inner a {
-        flex: 0 0 auto;
-        white-space: nowrap;
+    .carrossel-wrapper {
+        width: 100%;
+        min-width: 0;
     }
-
 
     .carrossel-track img {
-        width: 100%;
+        flex-basis: 100%;
+        height: 230px;
+    }
+
+    .carrossel-container button {
+        position: absolute;
+        top: 50%;
+        z-index: 2;
+        padding: 10px;
+        font-size: 20px;
+        transform: translateY(-50%);
+    }
+
+    .carrossel-container .prev {
+        left: 0;
         margin: 0;
     }
-}
 
-/* --- Modal --- */
-.modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background-color: rgba(0,0,0,0.7);
-    justify-content: center;
-    align-items: center;
-    z-index: 2000;
-}
-
-.modal-content {
-    background: white;
-    padding: 25px;
-    border-radius: 15px;
-    width: 90%;
-    max-width: 500px;
-    text-align: center;
-    animation: aparecer 0.3s ease;
-}
-
-.modal-content img {
-    width: 100%;
-    border-radius: 10px;
-    margin-bottom: 15px;
-}
-
-.modal-content h3 {
-    color: #6b0f1a;
-    margin-bottom: 10px;
-}
-
-.fechar {
-    position: absolute;
-    right: 20px;
-    top: 10px;
-    font-size: 28px;
-    cursor: pointer;
-}
-
-/* Keyframes */
-@keyframes aparecer {
-    from {
-        transform: scale(0.8);
-        opacity: 0;
-    }
-    to {
-        transform: scale(1);
-        opacity: 1;
+    .carrossel-container .next {
+        right: 0;
+        margin: 0;
     }
 }
