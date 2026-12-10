@@ -388,3 +388,28 @@ tbody tr:hover {
         margin: 0;
     }
 }
+
+
+/* Correção de viewport do carrossel: cada slide ocupa exatamente a área visível */
+.carrossel-wrapper {
+    min-width: 0;
+}
+
+.carrossel-track {
+    width: 100%;
+}
+
+@media (max-width: 480px) {
+    .carrossel-track {
+        width: 100%;
+        gap: 0;
+    }
+
+    .carrossel-track img {
+        flex: 0 0 100%;
+        width: 100%;
+        max-width: 100%;
+        min-width: 100%;
+        margin: 0;
+    }
+}
