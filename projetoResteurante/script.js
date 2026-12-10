@@ -1,4 +1,5 @@
 const track = document.querySelector('.carrossel-track');
+const wrapper = document.querySelector('.carrossel-wrapper');
 const carrossel = document.querySelector('.carrossel-container');
 const imagensOriginais = Array.from(track.children);
 
@@ -12,6 +13,36 @@ function quantidadeVisivel() {
     if (window.matchMedia('(max-width: 480px)').matches) return 1;
     if (window.matchMedia('(max-width: 768px)').matches) return 2;
     return 4;
+}
+
+function aplicarDimensoes() {
+    visiveis = quantidadeVisivel();
+
+    // Define a largura em pixels com base na área REAL do visor.
+    // Isso evita que percentuais sejam calculados sobre a largura total do track.
+    const espaco = visiveis === 1 ? 0 : 10;
+    const larguraSlide = (wrapper.clientWidth - espaco * (visiveis - 1)) / visiveis;
+
+    track.style.gap = `${espaco}px`;
+    track.style.width = 'max-content';
+
+    imagens.forEach(imagem => {
+        imagem.style.flex = `0 0 ${larguraSlide}px`;
+        imagem.style.width = `${larguraSlide}px`;
+        imagem.style.minWidth = `${larguraSlide}px`;
+        imagem.style.maxWidth = `${larguraSlide}px`;
+        imagem.style.margin = '0';
+        imagem.style.height = window.innerWidth <= 480 ? '230px' : '220px';
+        imagem.style.objectFit = 'cover';
+    });
+}
+
+function posicionar(com animacao = true) {
+    const imagemAtual = imagens[indice + visiveis];
+    if (!imagemAtual) return;
+
+    track.style.transition = animacao ? 'transform 0.45s ease-in-out' : 'none';
+    track.style.transform = `translateX(-${imagemAtual.offsetLeft}px)`;
 }
 
 function montarCarrossel() {
@@ -30,15 +61,8 @@ function montarCarrossel() {
     posteriores.forEach(imagem => track.appendChild(imagem));
 
     imagens = Array.from(track.children);
+    aplicarDimensoes();
     posicionar(false);
-}
-
-function posicionar(com animacao = true) {
-    const imagemAtual = imagens[indice + visiveis];
-    if (!imagemAtual) return;
-
-    track.style.transition = animacao ? 'transform 0.45s ease-in-out' : 'none';
-    track.style.transform = `translateX(-${imagemAtual.offsetLeft}px)`;
 }
 
 function proximo() {
@@ -81,6 +105,7 @@ window.addEventListener('resize', () => {
         larguraAnterior = novaLargura;
         montarCarrossel();
     } else {
+        aplicarDimensoes();
         posicionar(false);
     }
 });
