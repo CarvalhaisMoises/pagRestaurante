@@ -3,65 +3,60 @@ const wrapper = document.querySelector('.carrossel-wrapper');
 const carrossel = document.querySelector('.carrossel-container');
 const imagens = Array.from(track.children);
 
-let visiveis = 4;
 let indice = 0;
 let intervalo = null;
+let temporizadorVista = null;
 
+// Mesmos breakpoints do CSS (style.css, seção "Carrossel").
 function quantidadeVisivel() {
     if (window.matchMedia('(max-width: 480px)').matches) return 1;
     if (window.matchMedia('(max-width: 768px)').matches) return 2;
     return 4;
 }
 
-function atualizarCarrossel(animar = true) {
-    visiveis = quantidadeVisivel();
-    const largura = wrapper.clientWidth;
-    const espacamento = visiveis === 1 ? 0 : 10;
-    const larguraSlide = (largura - espacamento * (visiveis - 1)) / visiveis;
-    const maxIndice = Math.max(0, imagens.length - visiveis);
+function reduzirMovimento() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
+// Esconde os slides fora da janela visível quando o carrossel está parado.
+function marcarForaDaVista(visiveis) {
+    imagens.forEach((imagem, posicao) => {
+        imagem.classList.toggle('fora-da-vista', posicao < indice || posicao >= indice + visiveis);
+    });
+}
+
+// O tamanho dos slides vem do CSS; aqui só se move a faixa até o slide atual.
+// A posição é medida no layout real (valor fracionário), sem arredondar a
+// largura, para o slide seguinte não aparecer nem por uma fresta.
+function atualizarCarrossel(animar = true) {
+    const visiveis = quantidadeVisivel();
+    const maxIndice = Math.max(0, imagens.length - visiveis);
     indice = Math.min(indice, maxIndice);
 
-    track.style.gap = `${espacamento}px`;
-    track.style.width = 'max-content';
-    track.style.transition = animar ? 'transform 0.45s ease-in-out' : 'none';
+    window.clearTimeout(temporizadorVista);
+    imagens.forEach((imagem) => imagem.classList.remove('fora-da-vista'));
 
-    imagens.forEach((imagem, posicao) => {
-        imagem.classList.toggle('is-mobile-active', posicao === indice);
+    const deslocamento = imagens[indice].getBoundingClientRect().left - track.getBoundingClientRect().left;
+    const comAnimacao = animar && !reduzirMovimento();
 
-        if (visiveis === 1) {
-            imagem.style.flex = '0 0 100%';
-            imagem.style.width = `${largura}px`;
-            imagem.style.minWidth = `${largura}px`;
-            imagem.style.maxWidth = `${largura}px`;
-        } else {
-            imagem.style.flex = `0 0 ${larguraSlide}px`;
-            imagem.style.width = `${larguraSlide}px`;
-            imagem.style.minWidth = `${larguraSlide}px`;
-            imagem.style.maxWidth = `${larguraSlide}px`;
-        }
+    track.style.transition = comAnimacao ? '' : 'none';
+    track.style.transform = `translateX(${-deslocamento}px)`;
 
-        imagem.style.height = visiveis === 1 ? '230px' : '220px';
-        imagem.style.margin = '0';
-        imagem.style.objectFit = 'cover';
-    });
-
-    if (visiveis === 1) {
-        track.style.width = `${largura}px`;
-        track.style.transform = 'none';
+    if (comAnimacao) {
+        temporizadorVista = window.setTimeout(() => marcarForaDaVista(visiveis), 500);
     } else {
-        track.style.transform = `translateX(-${indice * (larguraSlide + espacamento)}px)`;
+        marcarForaDaVista(visiveis);
     }
 }
 
 function proximo() {
-    const maxIndice = Math.max(0, imagens.length - visiveis);
+    const maxIndice = Math.max(0, imagens.length - quantidadeVisivel());
     indice = indice >= maxIndice ? 0 : indice + 1;
     atualizarCarrossel();
 }
 
 function anterior() {
-    const maxIndice = Math.max(0, imagens.length - visiveis);
+    const maxIndice = Math.max(0, imagens.length - quantidadeVisivel());
     indice = indice <= 0 ? maxIndice : indice - 1;
     atualizarCarrossel();
 }
@@ -70,18 +65,18 @@ function anterior() {
 window.proximo = proximo;
 window.anterior = anterior;
 
-let larguraAnterior = quantidadeVisivel();
+let quantidadeAnterior = quantidadeVisivel();
 window.addEventListener('resize', () => {
     const novaQuantidade = quantidadeVisivel();
-    if (novaQuantidade !== larguraAnterior) {
-        larguraAnterior = novaQuantidade;
+    if (novaQuantidade !== quantidadeAnterior) {
+        quantidadeAnterior = novaQuantidade;
         indice = 0;
     }
     atualizarCarrossel(false);
 });
 
 function iniciarRotacao() {
-    if (intervalo || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (intervalo || reduzirMovimento()) return;
     intervalo = window.setInterval(proximo, 3500);
 }
 

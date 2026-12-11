@@ -118,32 +118,50 @@ header p {
     opacity: 0.9;
 }
 
-/* --- Carrossel --- */
+/* --- Carrossel ---
+   Regras únicas do carrossel. O JavaScript só move a faixa (transform);
+   o tamanho dos slides vem daqui.
+   Breakpoints iguais aos de quantidadeVisivel() em script.js:
+   desktop 4 imagens, até 768px 2 imagens, até 480px 1 imagem. */
 .carrossel-container {
     position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
     width: 90%;
     max-width: 1000px;
     margin: 30px auto;
     overflow: hidden;
-    display: flex;
-    align-items: center;
 }
 
 .carrossel-wrapper {
+    flex: 1 1 auto;
+    min-width: 0;
     overflow: hidden;
-    flex: 1;
 }
 
 .carrossel-track {
     display: flex;
-    transition: transform 0.5s ease-in-out;
+    gap: 10px;
+    will-change: transform;
+    transition: transform 0.45s ease-in-out;
 }
 
 .carrossel-track img {
-    width: calc(25% - 10px);
-    margin: 0 5px;
+    display: block;
+    flex: 0 0 calc((100% - 30px) / 4);
+    width: auto;
+    min-width: 0;
+    height: 220px;
+    margin: 0;
     border-radius: 12px;
     object-fit: cover;
+}
+
+/* Slides fora da janela visível ficam escondidos quando o carrossel está parado,
+   para que nenhuma fresta de uma imagem vizinha apareça */
+.carrossel-track img.fora-da-vista {
+    visibility: hidden;
 }
 
 /* Botões */
@@ -169,6 +187,56 @@ header p {
 
 .next {
     margin-left: 10px;
+}
+
+@media (max-width: 768px) {
+    .carrossel-track img {
+        flex-basis: calc((100% - 10px) / 2);
+        height: 210px;
+    }
+}
+
+/* Celular: um slide por vez, exatamente na largura da área visível,
+   sem espaço entre slides e com os botões sobre a imagem */
+@media (max-width: 480px) {
+    .carrossel-container {
+        width: 100%;
+        max-width: none;
+        margin: 20px 0 16px;
+    }
+
+    .carrossel-track {
+        gap: 0;
+    }
+
+    .carrossel-track img {
+        flex-basis: 100%;
+        height: 230px;
+        border-radius: 0;
+    }
+
+    .carrossel-container button {
+        position: absolute;
+        top: 50%;
+        margin: 0;
+        padding: 10px;
+        font-size: 20px;
+        transform: translateY(-50%);
+    }
+
+    .carrossel-container .prev {
+        left: 8px;
+    }
+
+    .carrossel-container .next {
+        right: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carrossel-track {
+        transition: none;
+    }
 }
 
 /* Seções */
@@ -218,12 +286,6 @@ tbody tr:hover {
 }
 
 /* Responsividade */
-@media (max-width: 1024px) {
-    .carrossel-track img {
-        width: calc(33.3333% - 10px);
-    }
-}
-
 @media (max-width: 768px) {
     .site-header {
         padding: 2.75rem 1rem 1.5rem;
@@ -247,10 +309,6 @@ tbody tr:hover {
         font-size: 2rem;
     }
 
-    .carrossel-track img {
-        width: calc(50% - 10px);
-    }
-
     table {
         font-size: 0.9rem;
     }
@@ -269,11 +327,6 @@ tbody tr:hover {
     .nav-inner a {
         flex: 0 0 auto;
         white-space: nowrap;
-    }
-
-    .carrossel-track img {
-        width: 100%;
-        margin: 0;
     }
 }
 
@@ -326,165 +379,5 @@ tbody tr:hover {
     to {
         transform: scale(1);
         opacity: 1;
-    }
-}
-
-/* Ajustes do carrossel para diferentes tamanhos de tela */
-.carrossel-track {
-    gap: 10px;
-}
-
-.carrossel-track img {
-    flex: 0 0 calc((100% - 30px) / 4);
-    width: auto;
-    height: 220px;
-    margin: 0;
-    border-radius: 12px;
-    object-fit: cover;
-    flex-shrink: 0;
-}
-
-@media (max-width: 768px) {
-    .carrossel-track img {
-        flex-basis: calc((100% - 10px) / 2);
-        height: 210px;
-    }
-}
-
-@media (max-width: 480px) {
-    .carrossel-container {
-        width: 100%;
-        max-width: 420px;
-        padding: 0 42px;
-        margin: 28px auto 18px;
-    }
-
-    .carrossel-wrapper {
-        width: 100%;
-        min-width: 0;
-    }
-
-    .carrossel-track img {
-        flex-basis: 100%;
-        height: 230px;
-    }
-
-    .carrossel-container button {
-        position: absolute;
-        top: 50%;
-        z-index: 2;
-        padding: 10px;
-        font-size: 20px;
-        transform: translateY(-50%);
-    }
-
-    .carrossel-container .prev {
-        left: 0;
-        margin: 0;
-    }
-
-    .carrossel-container .next {
-        right: 0;
-        margin: 0;
-    }
-}
-
-
-/* Correção de viewport do carrossel: cada slide ocupa exatamente a área visível */
-.carrossel-wrapper {
-    min-width: 0;
-}
-
-.carrossel-track {
-    width: 100%;
-}
-
-@media (max-width: 480px) {
-    .carrossel-track {
-        width: 100%;
-        gap: 0;
-    }
-
-    .carrossel-track img {
-        flex: 0 0 100%;
-        width: 100%;
-        max-width: 100%;
-        min-width: 100%;
-        margin: 0;
-    }
-}
-
-
-/* Carrossel: regras finais após a simplificação do JavaScript */
-.carrossel-container {
-    isolation: isolate;
-}
-
-.carrossel-wrapper {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-}
-
-.carrossel-track {
-    display: flex;
-    align-items: stretch;
-    will-change: transform;
-}
-
-.carrossel-track img {
-    display: block;
-    flex-shrink: 0;
-    border-radius: 12px;
-}
-
-@media (max-width: 480px) {
-    .carrossel-container {
-        width: 100%;
-        max-width: 420px;
-        padding: 0 42px;
-        overflow: hidden;
-    }
-
-    .carrossel-wrapper {
-        width: 100%;
-        flex: 1 1 100%;
-    }
-
-    .carrossel-track {
-        width: 100%;
-        gap: 0;
-        transform: none !important;
-    }
-
-    .carrossel-track img {
-        display: none;
-        flex: 0 0 100%;
-        width: 100%;
-        min-width: 100%;
-        max-width: 100%;
-        height: 230px;
-        margin: 0;
-    }
-
-    .carrossel-track img.is-mobile-active {
-        display: block;
-    }
-
-    .carrossel-container button {
-        position: absolute;
-        top: 50%;
-        z-index: 2;
-        margin: 0;
-        padding: 10px;
-        transform: translateY(-50%);
-    }
-
-    .carrossel-container .prev {
-        left: 2px;
-    }
-
-    .carrossel-container .next {
-        right: 2px;
     }
 }
