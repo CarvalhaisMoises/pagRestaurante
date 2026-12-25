@@ -7,15 +7,18 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header>
-        <h1>Nhonho's restaurante</h1>
-        <p>No Nhonho's Restaurante, cada prato é preparado com carinho, sabor e aquele toque especial que transforma uma
-            simples refeição em um momento inesquecível. Aqui você encontra tradição, qualidade e um ambiente acolhedor
-            para aproveitar com a família e amigos.</p>
+    <header class="site-header">
+        <div class="hero-content">
+            <p class="eyebrow">Sabor, qualidade e acolhimento</p>
+            <h1>Nhonho's Restaurante</h1>
+            <p class="apresentacao">No Nhonho's Restaurante, cada prato é preparado com carinho, sabor e aquele toque especial que transforma uma
+                simples refeição em um momento inesquecível. Aqui você encontra tradição, qualidade e um ambiente acolhedor
+                para aproveitar com a família e amigos.</p>
+        </div>
 
-        <!-- Carrossel -->
-        <div class="carrossel-container">
-            <button class="prev" onclick="anterior()">&#10094;</button>
+        <!-- Carrossel de imagens do restaurante -->
+        <div class="carrossel-container" aria-label="Destaques do restaurante">
+            <button class="prev" type="button" onclick="anterior()" aria-label="Imagem anterior">&#10094;</button>
             <div class="carrossel-wrapper">
                 <div class="carrossel-track">
                     <img src="https://th.bing.com/th/id/OIP.E082zXHbdTt6mlkRQw0bIQHaE8" alt="">
@@ -26,17 +29,19 @@
                     <img src="https://th.bing.com/th/id/OIP.nGO_1oS9zOXxSYzh1H_TEwHaEK?w=200&h=200&c=10&o=6&pid=genserp&rm=2" alt="">
                 </div>
             </div>
-            <button class="next" onclick="proximo()">&#10095;</button>
+            <button class="next" type="button" onclick="proximo()" aria-label="Próxima imagem">&#10095;</button>
         </div>
+    </header>
 
-        <nav>
-            <a href="#principal">Pratos Principais</a>
+    <nav class="site-nav" aria-label="Navegação principal">
+        <div class="nav-inner">
+            <a href="#principal">Pratos principais</a>
             <a href="#doDia">Pratos do dia</a>
             <a href="#cafeDaManha">Café da manhã</a>
             <a href="#sobremesa">Sobremesas</a>
-            <a href="agendamento.html">Reservar</a>
-        </nav>
-    </header>
+            <a class="nav-reserva" href="agendamento.html">Fazer reserva</a>
+        </div>
+    </nav>
   
 
 

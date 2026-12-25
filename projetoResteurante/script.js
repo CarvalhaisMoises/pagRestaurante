@@ -1,75 +1,115 @@
 const track = document.querySelector('.carrossel-track');
-let imagens = Array.from(track.children);
-const visiveis = 4;
+const wrapper = document.querySelector('.carrossel-wrapper');
+const carrossel = document.querySelector('.carrossel-container');
+const imagens = Array.from(track.children);
+
 let indice = 0;
+let intervalo = null;
+let temporizadorVista = null;
 
-// Clonando imagens para loop infinito
-for (let i = 0; i < visiveis; i++) {
-    track.appendChild(imagens[i].cloneNode(true));
-    track.insertBefore(imagens[imagens.length - 1 - i].cloneNode(true), track.firstChild);
-}
-imagens = Array.from(track.children);
-
-function atualizar() {
-    const largura = imagens[0].getBoundingClientRect().width + 10;
-    track.style.transition = 'transform 0.5s ease-in-out';
-    track.style.transform = `translateX(-${(indice + visiveis) * largura}px)`;
+// Mesmos breakpoints do CSS (style.css, seção "Carrossel").
+function quantidadeVisivel() {
+    if (window.matchMedia('(max-width: 480px)').matches) return 1;
+    if (window.matchMedia('(max-width: 768px)').matches) return 2;
+    return 4;
 }
 
-// Próximo
+function reduzirMovimento() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+// Esconde os slides fora da janela visível quando o carrossel está parado.
+function marcarForaDaVista(visiveis) {
+    imagens.forEach((imagem, posicao) => {
+        imagem.classList.toggle('fora-da-vista', posicao < indice || posicao >= indice + visiveis);
+    });
+}
+
+// O tamanho dos slides vem do CSS; aqui só se move a faixa até o slide atual.
+// A posição é medida no layout real (valor fracionário), sem arredondar a
+// largura, para o slide seguinte não aparecer nem por uma fresta.
+function atualizarCarrossel(animar = true) {
+    const visiveis = quantidadeVisivel();
+    const maxIndice = Math.max(0, imagens.length - visiveis);
+    indice = Math.min(indice, maxIndice);
+
+    window.clearTimeout(temporizadorVista);
+    imagens.forEach((imagem) => imagem.classList.remove('fora-da-vista'));
+
+    const deslocamento = imagens[indice].getBoundingClientRect().left - track.getBoundingClientRect().left;
+    const comAnimacao = animar && !reduzirMovimento();
+
+    track.style.transition = comAnimacao ? '' : 'none';
+    track.style.transform = `translateX(${-deslocamento}px)`;
+
+    if (comAnimacao) {
+        temporizadorVista = window.setTimeout(() => marcarForaDaVista(visiveis), 500);
+    } else {
+        marcarForaDaVista(visiveis);
+    }
+}
+
 function proximo() {
-    indice++;
-    atualizar();
-    const largura = imagens[0].getBoundingClientRect().width + 10;
-    if (indice >= imagens.length - visiveis * 2) {
-        setTimeout(() => {
-            track.style.transition = 'none';
-            indice = 0;
-            track.style.transform = `translateX(-${visiveis * largura}px)`;
-        }, 500);
-    }
+    const maxIndice = Math.max(0, imagens.length - quantidadeVisivel());
+    indice = indice >= maxIndice ? 0 : indice + 1;
+    atualizarCarrossel();
 }
 
-// Anterior
 function anterior() {
-    indice--;
-    atualizar();
-    const largura = imagens[0].getBoundingClientRect().width + 10;
-    if (indice < 0) {
-        setTimeout(() => {
-            track.style.transition = 'none';
-            indice = imagens.length - visiveis * 2 - 1;
-            track.style.transform = `translateX(-${(indice + visiveis) * largura}px)`;
-        }, 500);
-    }
+    const maxIndice = Math.max(0, imagens.length - quantidadeVisivel());
+    indice = indice <= 0 ? maxIndice : indice - 1;
+    atualizarCarrossel();
 }
 
-// Inicialização
-const largura = imagens[0].getBoundingClientRect().width + 10;
-track.style.transform = `translateX(-${visiveis * largura}px)`;
+// Mantém os nomes usados pelos botões do HTML.
+window.proximo = proximo;
+window.anterior = anterior;
 
-// Troca automática
-let intervalo = setInterval(proximo, 3000);
-track.parentElement.addEventListener('mouseenter', () => clearInterval(intervalo));
-track.parentElement.addEventListener('mouseleave', () => intervalo = setInterval(proximo, 3000));
+let quantidadeAnterior = quantidadeVisivel();
+window.addEventListener('resize', () => {
+    const novaQuantidade = quantidadeVisivel();
+    if (novaQuantidade !== quantidadeAnterior) {
+        quantidadeAnterior = novaQuantidade;
+        indice = 0;
+    }
+    atualizarCarrossel(false);
+});
+
+function iniciarRotacao() {
+    if (intervalo || reduzirMovimento()) return;
+    intervalo = window.setInterval(proximo, 3500);
+}
+
+function pausarRotacao() {
+    window.clearInterval(intervalo);
+    intervalo = null;
+}
+
+carrossel.addEventListener('mouseenter', pausarRotacao);
+carrossel.addEventListener('mouseleave', iniciarRotacao);
+carrossel.addEventListener('focusin', pausarRotacao);
+carrossel.addEventListener('focusout', iniciarRotacao);
+
+atualizarCarrossel(false);
+iniciarRotacao();
 
 // Modal
 function abrirModal(titulo, descricao, imagem) {
-    document.getElementById("modal").style.display = "flex";
-    document.getElementById("modalTitulo").innerText = titulo;
-    document.getElementById("modalDescricao").innerText = descricao;
-    document.getElementById("modalImg").src = imagem;
+    document.getElementById('modal').style.display = 'flex';
+    document.getElementById('modalTitulo').innerText = titulo;
+    document.getElementById('modalDescricao').innerText = descricao;
+    document.getElementById('modalImg').src = imagem;
 }
 
 function fecharModal() {
-    document.getElementById("modal").style.display = "none";
+    document.getElementById('modal').style.display = 'none';
 }
 
 window.onclick = function(event) {
-    const modal = document.getElementById("modal");
+    const modal = document.getElementById('modal');
     if (event.target === modal) fecharModal();
-}
+};
 
-document.addEventListener("keydown", function(event) {
-    if (event.key === "Escape") fecharModal();
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') fecharModal();
 });
